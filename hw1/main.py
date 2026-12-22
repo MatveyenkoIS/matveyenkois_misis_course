@@ -47,15 +47,41 @@ def days_in_year(year):
     tuple_index = 2 if is_leap(year) else 1
     return sum(month_tuple[tuple_index] for month_tuple in MONTHS)
 
-# Функция для определения 1-го дня недели введённого пользователем месяца.
-# Здесь рассчитывается, сколько дней прошло от 1-го числа первого месяца 0-го инопланетного года до нужной даты.
-def first_month_weekday(year, month):
+# Функция для определения индекса 1-го дня недели введённого пользователем месяца. Здесь рассчитывается, сколько дней прошло от 1-го числа первого месяца 0-го инопланетного года до нужной даты. FIRST_WEEKDAY в этом случае - это "якорь", от которого отсчитывается порядок дней недели. Прибавляем его к общему количеству дней и находим остаток от деления на длину списка дней недели. Это и будет возвращаемое значение.
+def first_month_weekday_number(year, month):
     # Дни, прошедшие до начала введённого пользователем года
     days = sum(days_in_year(y) for y in range(year))
     # Дни месяцев введённого пользователем года, предшествующих заданному тем же пользователем месяцу.
     tuple_index = 2 if is_leap(year) else 1
     days += sum(MONTHS[m][tuple_index] for m in range(month - 1))
     return (FIRST_WEEKDAY + days) % len(WEEKDAYS)
+
+# Печать календаря на месяц в формате, заданном по условию задачи
+def print_calendar(year, month):
+    # Удаление пробелов из названий дней недели и месяцев
+    weekdays_names = [weekday_name.replace(' ', '')[:3:2] for weekday_name in WEEKDAYS]
+    month_name = MONTHS[month - 1][0].replace(' ','')
+    # Извлечение количества дней в запрошенном месяце из соответствующего кортежа в зависимости от високосности года
+    tuple_index = 2 if is_leap(year) else 1
+    days_in_month = MONTHS[month - 1][tuple_index]
+    # Ширина столбца - максимум из длин краткого обозначения дня недели и числа цифр в количестве дней месяца.
+    column_width = max(max(len(wdn) for wdn in weekdays_names), len(str(days_in_month)))
+    # Длина строки - длина списка названий дней недели.
+    row_width = len(WEEKDAYS)
+    # Ширина таблицы рассчитывается как произведение ширины строки на ширину столбца плюс дополнительная ширина от пробелов-разделителей.
+    table_width = row_width * column_width + (row_width - 1)
+    # Заголовок центрируется по всей ширине страницы.
+    print(f'{month_name} {year}'.center(table_width))
+    # Шапка состоит из кратких обозначений дней недели, выравненных по правому краю столбцов
+    print(' '.join(f'{wdn:>{column_width}}' for wdn in weekdays_names))
+    # Здесь формируется список ячеек: сначала вставляем пустые дни до 1-го числа месяца, а потом числа от 1 до последнего числа месяца.
+    cells = [''] * first_month_weekday_number(year, month)
+    cells += list(range(1, days_in_month + 1))
+    # Вывод строк на каждую неделю
+    for start in range(0, len(cells), row_width):
+        row = cells[start:start + row_width]
+        print(' '.join(f'{cell:>{column_width}}' for cell in row))
+
 
 # Ввод инопланетного года и месяца
 year_input = int(input('Введите число инопланетного года: '))
@@ -75,5 +101,7 @@ days_number = days_in_year(year_input)
 print(f'Число дней в {year_input} году: {days_number}')
 
 # Расчёт и вывод 1-го дня недели введённого пользователем месяца
-found_weekday_name = first_month_weekday(year_input, month_input)
-print(f'1-й день недели месяца №{month_input} - это {WEEKDAYS[found_weekday_name]}')
+found_weekday_name = WEEKDAYS[first_month_weekday_number(year_input, month_input)]
+print(f'1-й день недели месяца №{month_input} - это {found_weekday_name}')
+
+print_calendar(year_input, month_input)
