@@ -43,20 +43,37 @@ def is_leap(year):
     return year % LEAP_C == 0 or (year % LEAP_A == 0  and year % LEAP_B != 0)
 
 # Функция для определения количества дней в заданном году. Если год обычный - берём количество дней в месяце из соответствующего кортежа в списке MONTHS по индексу 1, если високосный - по индексу 2. Далее складываем количества дней из каждого месяца и получаем число дней в инопланетном году.
-def days_in_year(year, is_leap_status):
-    tuple_index = 2 if is_leap_status else 1
+def days_in_year(year):
+    tuple_index = 2 if is_leap(year) else 1
     return sum(month_tuple[tuple_index] for month_tuple in MONTHS)
 
-# Ввод инопланетного года и проверка на високосность.
-year = int(input('Введите инопланетный год: '))
-is_leap_status = is_leap(year)
+# Функция для определения 1-го дня недели введённого пользователем месяца.
+# Здесь рассчитывается, сколько дней прошло от 1-го числа первого месяца 0-го инопланетного года до нужной даты.
+def first_month_weekday(year, month):
+    # Дни, прошедшие до начала введённого пользователем года
+    days = sum(days_in_year(y) for y in range(year))
+    # Дни месяцев введённого пользователем года, предшествующих заданному тем же пользователем месяцу.
+    tuple_index = 2 if is_leap(year) else 1
+    days += sum(MONTHS[m][tuple_index] for m in range(month - 1))
+    return (FIRST_WEEKDAY + days) % len(WEEKDAYS)
 
-# Вывод сообщения, соответствующего полученному статусу високосности, пользователю
+# Ввод инопланетного года и месяца
+year_input = int(input('Введите число инопланетного года: '))
+month_input = int(input('Введите номер инопланетного месяца: '))
+
+# Проверка и получение статуса високосности года.
+is_leap_status = is_leap(year_input)
+
+# Вывод сообщения, соответствующего полученному статусу високосности, пользователю.
 if is_leap_status:
-    print(f'{year} - високосный год')
+    print(f'{year_input} - високосный год')
 else:
-    print(f'{year} - обычный год')
+    print(f'{year_input} - обычный год')
 
-# Расчёт и вывод общего количества дней в году
-days_number = days_in_year(year, is_leap_status)
-print(f'Число дней в {year} году: {days_number}')
+# Расчёт и вывод общего количества дней в году.
+days_number = days_in_year(year_input)
+print(f'Число дней в {year_input} году: {days_number}')
+
+# Расчёт и вывод 1-го дня недели введённого пользователем месяца
+found_weekday_name = first_month_weekday(year_input, month_input)
+print(f'1-й день недели месяца №{month_input} - это {WEEKDAYS[found_weekday_name]}')
