@@ -59,7 +59,7 @@ def first_month_weekday_number(year, month):
 # Печать календаря на месяц в формате, заданном по условию задачи.
 def print_calendar(year, month):
     # Удаление пробелов из названий дней недели и месяцев.
-    weekdays_names = [weekday_name.replace(' ', '')[:3:2] for weekday_name in WEEKDAYS]
+    weekdays_names = [weekday_name.replace(' ', '') for weekday_name in WEEKDAYS]
     month_name = MONTHS[month - 1][0].replace(' ','')
     # Извлечение количества дней в запрошенном месяце из соответствующего кортежа в зависимости от високосности года.
     tuple_index = 2 if is_leap(year) else 1
@@ -84,30 +84,37 @@ def print_calendar(year, month):
 
 # Точка входа в программу.
 def main():
-    # Ввод инопланетного года и месяца.
-    year_input = int(input('Введите число инопланетного года: '))
-    month_input = int(input(f'Введите номер инопланетного месяца в диапазоне от 1 до {len(MONTHS)}: '))
+    # Ввод инопланетного года.
+    year_input = int(input('Введите целое число инопланетного года (не меньше 1): '))
+    
+    # Проверяем корректно ли введённое число года
+    if year_input < 0:
+        print(f'Некорректное число года. Запустите программу ещё раз и выберите целое число года не меньше 1.')
+        return
 
+    # Ввод инопланетного месяца.
+    month_input = int(input(f'Введите номер инопланетного месяца в диапазоне от 1 до {len(MONTHS)}: '))
     # Проверяем, входит ли введённый номер месяца в диапазон.
     if month_input < 1 or month_input > len(MONTHS):
         print(f'Такого месяца не существует. Запустите программу ещё раз и выберите номер месяца в диапазоне от 1 до {len(MONTHS)}')
+        return
+    
+    # Вывод сообщения, соответствующего полученному статусу високосности, пользователю.
+    if is_leap(year_input):
+        print(f'{year_input} - високосный год')
     else:
-        # Вывод сообщения, соответствующего полученному статусу високосности, пользователю.
-        if is_leap(year_input):
-            print(f'{year_input} - високосный год')
-        else:
-            print(f'{year_input} - обычный год')
+        print(f'{year_input} - обычный год')
 
-        # Расчёт и вывод общего количества дней в году.
-        days_number = days_in_year(year_input)
-        print(f'Число дней в {year_input} году: {days_number}')
+    # Расчёт и вывод общего количества дней в году.
+    days_number = days_in_year(year_input)
+    print(f'Число дней в {year_input} году: {days_number}')
 
-        # Расчёт и вывод 1-го дня недели введённого пользователем месяца
-        found_weekday_name = WEEKDAYS[first_month_weekday_number(year_input, month_input)]
-        print(f'1-й день недели месяца №{month_input} - это {found_weekday_name}')
+    # Расчёт и вывод 1-го дня недели введённого пользователем месяца
+    found_weekday_name = WEEKDAYS[first_month_weekday_number(year_input, month_input)]
+    print(f'1-й день недели месяца №{month_input} - это {found_weekday_name}')
 
-        # Вывод отформатированного календаря.
-        print_calendar(year_input, month_input)
+    # Вывод отформатированного календаря.
+    print_calendar(year_input, month_input)
 
 if __name__ == "__main__":
     main()
